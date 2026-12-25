@@ -9,6 +9,15 @@
 <p>لینک یا متن خودت را اینجا بنویس:</p>
 <input id="t" value="https://raya-tech.info/">
 <p id="m"></p>
+<section id="req" style="width:min(88vw,400px);background:#fff;border:1px solid #9bbd8f;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<strong>🗑️ درخواست تخلیه مخزن (نمایشی)</strong>
+<label>نوع مخزن
+<select id="kind" style="width:100%;padding:10px;font:inherit;border-radius:10px"><option>پسماند غذایی</option><option>پلاستیک و فلز</option><option>کاغذ و مقوا</option><option>سایر پسماندها</option></select></label>
+<label><input type="checkbox" id="urg" style="width:auto"> فوری است (مخزن پر شده)</label>
+<button id="send">ثبت درخواست</button>
+<p id="res" role="status"></p>
+<p>این فقط نمونه نمایشی ایده است و درخواستی ارسال نمی‌شود.</p>
+</section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const c=document.getElementById('c'),g=c.getContext('2d'),t=document.getElementById('t'),b=document.getElementById('b'),m=document.getElementById('m');
@@ -59,5 +68,6 @@ function draw(now){
 }
 function flip(){target=1-target;b.textContent=target?'نمایش درخت':'نمایش کد QR'}
 c.onclick=flip;b.onclick=flip;t.oninput=build;
+document.getElementById('send').onclick=()=>{const k=document.getElementById('kind').value,u=document.getElementById('urg').checked;document.getElementById('res').textContent='✅ نمونه ثبت شد: مخزن «'+k+'»'+(u?' (فوری)':'')+'. در طرح واقعی، درخواست روی نقشه برای تیم جمع‌آوری نمایش داده می‌شود.'};
 build();requestAnimationFrame(draw);
 </script></body></html>
