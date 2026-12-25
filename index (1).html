@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>درخت سبز QR</title>
+<meta name="claude:search" content="درخت سبزی که با لمس، برگ‌هایش به کد QR تبدیل می‌شود. لینک یا متن خود را می‌نویسید و کد تازه ساخته می‌شود. A green tree that turns into a QR code.">
+<style>body{margin:0;background:#f3f7ee;color:#173d25;font-family:Tahoma,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px}h1{font-size:20px;margin:4px}canvas{width:min(92vw,420px);aspect-ratio:1;background:#fff;border-radius:20px;cursor:pointer;touch-action:manipulation}input{width:min(88vw,400px);padding:12px;border:1px solid #9bbd8f;border-radius:12px;font-size:16px;direction:ltr}button{padding:11px 22px;border:0;border-radius:12px;background:#1d5c34;color:#fff;font:inherit}p{margin:0;font-size:13px}</style></head><body>
+<h1>🌿 حیات اربعین</h1>
+<canvas id="c" width="840" height="840" aria-label="درخت سبز؛ برای دیدن کد لمس کنید"></canvas>
+<button id="b">نمایش کد QR</button>
+<p>لینک یا متن خودت را اینجا بنویس:</p>
+<input id="t" value="https://raya-tech.info/">
+<p id="m"></p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),t=document.getElementById('t'),b=document.getElementById('b'),m=document.getElementById('m');
+const greens=['#14532d','#166534','#1f6f3a','#276b2f'];
+const light=['#2f8f46','#4caf50','#6cc04a','#8fd35f','#b5e48c','#3a9d5d'];
+const clumps=[[420,185,135],[285,240,120],[555,240,120],[190,350,100],[650,350,100],[320,370,125],[520,370,125],[420,295,155]];
+let leaves=[],bush=[],falling=[],p=0,target=0,size=0;
+function rnd(i){const x=Math.sin(i*91.7)*43758.5;return x-Math.floor(x)}
+function spot(C,k){const a=rnd(k)*6.283,d=Math.sqrt(rnd(k+7))*C[2];return[C[0]+Math.cos(a)*d,C[1]+Math.sin(a)*d*.82]}
+for(let i=0;i<1100;i++){const C=clumps[i%clumps.length],[x,y]=spot(C,i+900);
+ const h=(y-C[1])/C[2]+(x-C[0])/C[2]*.4+(rnd(i+5)-.5);
+ bush.push({x,y,rot:rnd(i+3)*6.283,s:.6+rnd(i+4)*.6,ph:rnd(i+11)*6.283,col:light[h<-.6?4:h<-.25?3:h<.05?2:h<.35?1:h<.6?5:0]})}
+for(let i=0;i<16;i++)falling.push({x:150+rnd(i+40)*540,o:rnd(i+60),v:.5+rnd(i+80)*.6})
+function build(){
+ let q;
+ try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];q=qrcode(0,'M');q.addData(t.value||' ');q.make();m.textContent=''}
+ catch(e){m.textContent='کد ساخته نشد؛ متن کوتاه‌تری بنویس.';return}
+ const n=q.getModuleCount();size=720/n;leaves=[];let k=0;
+ for(let r=0;r<n;r++)for(let col=0;col<n;col++)if(q.isDark(r,col)){
+  const [tx,ty]=spot(clumps[k%clumps.length],k);
+  leaves.push({qx:60+col*size,qy:60+r*size,tx,ty,rot:rnd(k+3)*6.283,col:greens[k%4],ph:rnd(k+11)*6.283});k++}
+}
+function leaf(x,y,w,h,rot,col){g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=col;g.beginPath();g.moveTo(-w/2,0);g.quadraticCurveTo(0,-h,w/2,0);g.quadraticCurveTo(0,h,-w/2,0);g.fill();g.restore()}
+function limb(x1,y1,cx,cy,x2,y2,w1,w2,col){const N=30;g.fillStyle=col;for(let i=0;i<=N;i++){const u=i/N,v=1-u;g.beginPath();g.arc(v*v*x1+2*v*u*cx+u*u*x2,v*v*y1+2*v*u*cy+u*u*y2,(w1*v+w2*u)/2,0,7);g.fill()}}
+function scene(){
+ const sky=g.createRadialGradient(420,300,40,420,380,520);sky.addColorStop(0,'#fffef2');sky.addColorStop(1,'#d8eecf');g.fillStyle=sky;g.fillRect(0,0,840,840);
+ for(const [y,rx,ry,col] of [[800,390,75,'#a9d58b'],[785,290,48,'#86c16a'],[770,170,24,'#6aa954']]){g.fillStyle=col;g.beginPath();g.ellipse(420,y,rx,ry,0,0,7);g.fill()}
+ for(let i=0;i<150;i++){const x=110+rnd(i+200)*620,y=755+rnd(i+300)*60;g.strokeStyle=light[i%3];g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+2,y-12,x+(rnd(i)-.5)*18,y-14-rnd(i+1)*14);g.stroke()}
+ for(let i=0;i<26;i++){const x=150+rnd(i+500)*540,y=770+rnd(i+600)*45;g.fillStyle=i%2?'#fff':'#ffe27a';g.beginPath();g.arc(x,y,4,0,7);g.fill()}
+ const br='#6e4a2c',hi='#8d6540';
+ limb(420,775,385,640,425,430,82,40,br);limb(415,765,350,775,300,792,42,6,br);limb(428,765,490,775,545,790,42,6,br);
+ limb(420,560,330,500,240,355,36,10,br);limb(420,530,500,470,605,345,36,10,br);limb(420,470,380,350,300,255,28,8,br);limb(422,450,470,340,540,250,28,8,br);limb(424,440,430,300,420,190,30,8,br);
+ limb(405,755,378,640,412,470,10,4,hi);limb(440,750,415,630,436,500,7,3,hi);
+}
+function draw(now){
+ p+=(target-p)*.07;if(Math.abs(target-p)<.002)p=target;
+ const e=p*p*(3-2*p),still=matchMedia('(prefers-reduced-motion:reduce)').matches,time=still?0:now;
+ g.globalAlpha=1;g.fillStyle='#fff';g.fillRect(0,0,840,840);
+ if(e<1){g.globalAlpha=1-e;scene();
+  for(const L of bush){const sw=Math.sin(time/800+L.ph)*3;leaf(L.x+sw,L.y,30*L.s,19*L.s,L.rot+sw*.04,L.col)}
+  for(const f of falling){const u=(f.o+time*f.v/9000)%1;leaf(f.x+Math.sin(u*12+f.o*9)*28,330+u*450,20,13,u*14,light[2])}}
+ g.globalAlpha=1;
+ for(const L of leaves){
+  const sw=Math.sin(time/700+L.ph)*4*(1-e),x=(L.tx+sw)*(1-e)+(L.qx+size/2)*e,y=L.ty*(1-e)+(L.qy+size/2)*e;
+  const w=24*(1-e)+(size+.6)*e,h=15*(1-e)+(size+.6)*e;
+  if(e>.97){g.fillStyle=L.col;g.fillRect(x-w/2,y-h/2,w,h)}else leaf(x,y,w,h,L.rot*(1-e),e<.25?light[(L.ph*10|0)%4]:L.col)}
+ requestAnimationFrame(draw)
+}
+function flip(){target=1-target;b.textContent=target?'نمایش درخت':'نمایش کد QR'}
+c.onclick=flip;b.onclick=flip;t.oninput=build;
+build();requestAnimationFrame(draw);
+</script></body></html>
